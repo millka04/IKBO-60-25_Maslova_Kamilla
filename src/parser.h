@@ -1,9 +1,6 @@
 #ifndef CONFIG_MAN_PARSER_H
 #define CONFIG_MAN_PARSER_H
 
-#ifndef CONFIG_PARSER_HPP
-#define CONFIG_PARSER_HPP
-
 #include <string>
 
 #include "value.h"
@@ -16,7 +13,5 @@ namespace config {
 	Value parse_config(const std::string& text, const std::string& source);
 
 }  // namespace config
-
-#endif  // CONFIG_PARSER_HPP
 
 #endif //CONFIG_MAN_PARSER_H

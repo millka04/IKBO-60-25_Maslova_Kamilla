@@ -4,10 +4,7 @@
 
 namespace config {
 	namespace {
-
-		// Writes numbers first, then nested tables with their headers.
-		void write_table(const Value& table, const std::string& path,
-						 std::string& out) {
+		void write_table(const Value& table, const std::string& path, std::string& out) {
 			for (const Entry& entry : table.entries) {
 				if (!entry.value.is_table) {
 					out += entry.name + " = " + std::to_string(entry.value.number) + "\n";
@@ -17,8 +14,7 @@ namespace config {
 				if (!entry.value.is_table) {
 					continue;
 				}
-				const std::string sub_path =
-					path.empty() ? entry.name : path + "." + entry.name;
+				const std::string sub_path = path.empty() ? entry.name : path + "." + entry.name;
 				if (!out.empty()) {
 					out += "\n";
 				}

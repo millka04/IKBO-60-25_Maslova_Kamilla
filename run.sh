@@ -1,5 +1,4 @@
 #!/bin/bash
-# Helper script: build the project, run the tests, run the translator.
 
 set -e
 cd "$(dirname "$0")"

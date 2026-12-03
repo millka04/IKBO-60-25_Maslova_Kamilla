@@ -13,7 +13,6 @@ namespace {
 	constexpr int kExpectedArgumentCount = 3;
 	const char* const kUsage = "Usage: config2toml --input <file>";
 
-	// Takes the path of the input file from the command line.
 	std::string get_input_path(int argc, char* argv[]) {
 		if (argc != kExpectedArgumentCount) {
 			throw std::invalid_argument("expected the key --input and a file path");
@@ -25,7 +24,6 @@ namespace {
 		return argv[2];
 	}
 
-	// Reads the whole file to a string.
 	std::string read_file(const std::string& path) {
 		std::ifstream file(path);
 		if (!file) {

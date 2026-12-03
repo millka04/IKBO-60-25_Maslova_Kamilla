@@ -14,19 +14,13 @@ namespace {
 
 enum class Operation { kAdd, kSubtract, kMultiply, kMin };
 
-// Data that the actions collect while the parser reads the text.
 struct ParserState {
   ParserState() { tables.push_back(make_table()); }
 
-  // Tables that are being built now. tables[0] is the root table.
   std::vector<Value> tables;
-  // Names that wait for their values.
   std::vector<std::string> names;
-  // Constants declared at the top level.
   std::map<std::string, Value> constants;
-  // Stack for the postfix expression that is being calculated.
   std::vector<Value> stack;
-  // The value that was read last.
   Value last_value;
 };
 
@@ -60,8 +54,7 @@ long long calculate(Operation operation, long long left, long long right) {
 }
 
 template <typename Input>
-void apply_operation(const Input& in, ParserState& state,
-                     Operation operation) {
+void apply_operation(const Input& in, ParserState& state, Operation operation) {
   if (state.stack.size() < 2) {
     raise_error(in, "not enough operands for the operation");
   }
@@ -94,43 +87,33 @@ void add_entry(const Input& in, ParserState& state, const std::string& name) {
   table.entries.push_back(Entry{name, state.last_value});
 }
 
-// Messages for syntax errors. The key is the rule that did not match.
 template <typename Rule>
 inline constexpr const char* kMessage = "syntax error";
 
 template <>
-inline constexpr const char* kMessage<comment_end> =
-    "comment is not closed, expected '-->'";
+inline constexpr const char* kMessage<comment_end> = "comment is not closed, expected '-->'";
 
 template <>
-inline constexpr const char* kMessage<equals> =
-    "expected '=' after the name";
+inline constexpr const char* kMessage<equals> = "expected '=' after the name";
 
 template <>
-inline constexpr const char* kMessage<value> =
-    "expected a value: number, table([...]) or ?{...}";
+inline constexpr const char* kMessage<value> = "expected a value: number, table([...]) or ?{...}";
 
 template <>
-inline constexpr const char* kMessage<assignment_list> =
-    "expected 'name = value' inside the table";
+inline constexpr const char* kMessage<assignment_list> = "expected 'name = value' inside the table";
 
 template <>
-inline constexpr const char* kMessage<dict_close> =
-    "expected ',' with 'name = value' or '])' to close the table";
+inline constexpr const char* kMessage<dict_close> = "expected ',' with 'name = value' or '])' to close the table";
 
 template <>
-inline constexpr const char* kMessage<expr_body> =
-    "expected at least one item inside ?{...}";
+inline constexpr const char* kMessage<expr_body> = "expected at least one item inside ?{...}";
 
 template <>
-inline constexpr const char* kMessage<expr_close> =
-    "invalid symbol in the expression or missing '}'";
+inline constexpr const char* kMessage<expr_close> = "invalid symbol in the expression or missing '}'";
 
 template <>
-inline constexpr const char* kMessage<end_of_input> =
-    "expected 'name = value' or end of file";
+inline constexpr const char* kMessage<end_of_input> = "expected 'name = value' or end of file";
 
-// Control class: it only changes the text of the error message.
 template <typename Rule>
 struct control : pegtl::normal<Rule> {
   template <typename Input, typename... States>
@@ -139,7 +122,6 @@ struct control : pegtl::normal<Rule> {
   }
 };
 
-// Actions. By default a rule has no action.
 template <typename Rule>
 struct action : pegtl::nothing<Rule> {};
 
@@ -240,8 +222,7 @@ struct action<expr> {
   template <typename Input>
   static void apply(const Input& in, ParserState& state) {
     if (state.stack.size() != 1) {
-      raise_error(in, "expression must leave exactly one value, found " +
-                          std::to_string(state.stack.size()));
+      raise_error(in, "expression must leave exactly one value, found " + std::to_string(state.stack.size()));
     }
     state.last_value = state.stack.back();
   }
